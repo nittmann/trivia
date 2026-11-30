@@ -3,6 +3,7 @@ package com.adaptionsoft.games.uglytrivia;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 
 import com.adaptionsoft.games.trivia.Output;
 import com.adaptionsoft.games.trivia.ConsoleOutput;
@@ -11,6 +12,7 @@ public class Game {
 
 	private static final int QUESTIONS_PER_CATEGORY = 50;
 	private static final int COINS_TO_WIN = 6;
+	private static final String[] CATEGORIES = {"Pop", "Science", "Sports", "Rock"};
 
     private final Output output;
 	private final List<Player> players = new ArrayList<>();
@@ -19,10 +21,11 @@ public class Game {
 		return players.get(currentPlayer);
 	}
 
-	private final LinkedList<String> popQuestions = new LinkedList<>();
-	private final LinkedList<String> scienceQuestions = new LinkedList<>();
-	private final LinkedList<String> sportsQuestions = new LinkedList<>();
-	private final LinkedList<String> rockQuestions = new LinkedList<>();
+	private final Map<String, LinkedList<String>> questions = Map.of(
+			"Pop", new LinkedList<>(),
+			"Science", new LinkedList<>(),
+			"Sports", new LinkedList<>(),
+			"Rock", new LinkedList<>());
     
     int currentPlayer = 0;
     boolean isGettingOutOfPenaltyBox;
@@ -33,12 +36,12 @@ public class Game {
 
     public Game(Output output) {
         this.output = output;
-    	for (int i = 0; i < QUESTIONS_PER_CATEGORY; i++) {
-			popQuestions.addLast("Pop Question " + i);
-			scienceQuestions.addLast(("Science Question " + i));
-			sportsQuestions.addLast(("Sports Question " + i));
-			rockQuestions.addLast(createRockQuestion(i));
-    	}
+
+		for (int i = 0; i < QUESTIONS_PER_CATEGORY; i++) {
+			for (String category : CATEGORIES) {
+				questions.get(category).addLast(category + " Question " + i);
+			}
+		}
     }
 
 	public String createRockQuestion(int index){
@@ -96,28 +99,12 @@ public class Game {
 	}
 
 	private void askQuestion() {
-		if (currentCategory().equals("Pop"))
-			output.write(popQuestions.removeFirst());
-		if (currentCategory().equals("Science"))
-			output.write(scienceQuestions.removeFirst());
-		if (currentCategory().equals("Sports"))
-			output.write(sportsQuestions.removeFirst());
-		if (currentCategory().equals("Rock"))
-			output.write(rockQuestions.removeFirst());
+		output.write(questions.get(currentCategory()).removeFirst());
 	}
 	
 	
 	private String currentCategory() {
-		if (current().getPlace() == 0) return "Pop";
-		if (current().getPlace() == 4) return "Pop";
-		if (current().getPlace() == 8) return "Pop";
-		if (current().getPlace() == 1) return "Science";
-		if (current().getPlace() == 5) return "Science";
-		if (current().getPlace() == 9) return "Science";
-		if (current().getPlace() == 2) return "Sports";
-		if (current().getPlace() == 6) return "Sports";
-		if (current().getPlace() == 10) return "Sports";
-		return "Rock";
+		return CATEGORIES[current().getPlace() % CATEGORIES.length];
 	}
 
 	public boolean wasCorrectlyAnswered() {
