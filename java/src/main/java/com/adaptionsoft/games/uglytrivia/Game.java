@@ -9,7 +9,6 @@ public class Game {
 
 	private static final int QUESTIONS_PER_CATEGORY = 50;
 	private static final int COINS_TO_WIN = 6;
-	private static final String[] CATEGORIES = {"Pop", "Science", "Sports", "Rock"};
 
     private final Output output;
 	private final List<Player> players = new ArrayList<>();
@@ -32,7 +31,7 @@ public class Game {
 
 		for (Category category : Category.values()) {
 			LinkedList<String> list = new LinkedList<>();
-			for (int i = 0; i < 50; i++) list.add(category + " Question " + i);
+			for (int i = 0; i < QUESTIONS_PER_CATEGORY; i++) list.add(category + " Question " + i);
 			questions.put(category, list);
 		}
     }
