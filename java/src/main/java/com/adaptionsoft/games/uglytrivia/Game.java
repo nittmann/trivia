@@ -6,6 +6,11 @@ import com.adaptionsoft.games.trivia.Output;
 import com.adaptionsoft.games.trivia.ConsoleOutput;
 
 public class Game {
+
+	private static final int BOARD_SIZE = 12;
+	private static final int QUESTIONS_PER_CATEGORY = 50;
+	private static final int COINS_TO_WIN = 6;
+
     private final Output output;
     ArrayList players = new ArrayList();
     int[] places = new int[6];
@@ -26,7 +31,7 @@ public class Game {
 
     public Game(Output output) {
         this.output = output;
-    	for (int i = 0; i < 50; i++) {
+    	for (int i = 0; i < QUESTIONS_PER_CATEGORY; i++) {
 			popQuestions.addLast("Pop Question " + i);
 			scienceQuestions.addLast(("Science Question " + i));
 			sportsQuestions.addLast(("Sports Question " + i));
@@ -66,8 +71,8 @@ public class Game {
 				isGettingOutOfPenaltyBox = true;
 				
 				output.write(players.get(currentPlayer) + " is getting out of the penalty box");
-				places[currentPlayer] = places[currentPlayer] + roll;
-				if (places[currentPlayer] > 11) places[currentPlayer] = places[currentPlayer] - 12;
+
+				places[currentPlayer] = (places[currentPlayer] + roll) % BOARD_SIZE;
 				
 				output.write(players.get(currentPlayer) 
 						+ "'s new location is " 
@@ -128,14 +133,12 @@ public class Game {
 						+ purses[currentPlayer]
 						+ " Gold Coins.");
 				
-				boolean winner = didPlayerWin();
-				currentPlayer++;
-				if (currentPlayer == players.size()) currentPlayer = 0;
+				boolean winner = hasWon();
+				nextPlayer();
 				
 				return winner;
 			} else {
-				currentPlayer++;
-				if (currentPlayer == players.size()) currentPlayer = 0;
+				nextPlayer();
 				return true;
 			}
 			
@@ -150,9 +153,8 @@ public class Game {
 					+ purses[currentPlayer]
 					+ " Gold Coins.");
 			
-			boolean winner = didPlayerWin();
-			currentPlayer++;
-			if (currentPlayer == players.size()) currentPlayer = 0;
+			boolean winner = hasWon();
+			nextPlayer();
 			
 			return winner;
 		}
@@ -163,13 +165,15 @@ public class Game {
 		output.write(players.get(currentPlayer)+ " was sent to the penalty box");
 		inPenaltyBox[currentPlayer] = true;
 		
-		currentPlayer++;
-		if (currentPlayer == players.size()) currentPlayer = 0;
+		nextPlayer();
 		return true;
 	}
 
+	private void nextPlayer() {
+		currentPlayer = (currentPlayer + 1) % players.size();
+	}
 
-	private boolean didPlayerWin() {
-		return !(purses[currentPlayer] == 6);
+	private boolean hasWon() {
+		return !(purses[currentPlayer] == COINS_TO_WIN);
 	}
 }
