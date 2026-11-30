@@ -1,9 +1,6 @@
 package com.adaptionsoft.games.uglytrivia;
 
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import com.adaptionsoft.games.trivia.Output;
 import com.adaptionsoft.games.trivia.ConsoleOutput;
@@ -21,11 +18,7 @@ public class Game {
 		return players.get(currentPlayer);
 	}
 
-	private final Map<String, LinkedList<String>> questions = Map.of(
-			"Pop", new LinkedList<>(),
-			"Science", new LinkedList<>(),
-			"Sports", new LinkedList<>(),
-			"Rock", new LinkedList<>());
+	private final Map<Category, LinkedList<String>> questions = new EnumMap<>(Category.class);
     
     int currentPlayer = 0;
     boolean isGettingOutOfPenaltyBox;
@@ -37,20 +30,12 @@ public class Game {
     public Game(Output output) {
         this.output = output;
 
-		for (int i = 0; i < QUESTIONS_PER_CATEGORY; i++) {
-			for (String category : CATEGORIES) {
-				questions.get(category).addLast(category + " Question " + i);
-			}
+		for (Category category : Category.values()) {
+			LinkedList<String> list = new LinkedList<>();
+			for (int i = 0; i < 50; i++) list.add(category + " Question " + i);
+			questions.put(category, list);
 		}
     }
-
-	public String createRockQuestion(int index){
-		return "Rock Question " + index;
-	}
-	
-	public boolean isPlayable() {
-		return (howManyPlayers() >= 2);
-	}
 
 	public boolean add(String playerName) {
 		players.add(new Player(playerName));
@@ -88,10 +73,10 @@ public class Game {
 	private void askQuestion() {
 		output.write(questions.get(currentCategory()).removeFirst());
 	}
-	
-	
-	private String currentCategory() {
-		return CATEGORIES[current().getPlace() % CATEGORIES.length];
+
+
+	private Category currentCategory() {
+		return Category.forPlace(current().getPlace());
 	}
 
 	public boolean wasCorrectlyAnswered() {
