@@ -66,36 +66,23 @@ public class Game {
 	public void roll(int roll) {
 		output.write(current() + " is the current player");
 		output.write("They have rolled a " + roll);
-		
-		if (current().isInPenaltyBox()) {
-			if (roll % 2 != 0) {
-				isGettingOutOfPenaltyBox = true;
-				
-				output.write(current() + " is getting out of the penalty box");
 
-				current().move(roll);
-				
-				output.write(current()
-						+ "'s new location is " 
-						+ current().getPlace());
-				output.write("The category is " + currentCategory());
-				askQuestion();
-			} else {
+		if (current().isInPenaltyBox()) {
+			isGettingOutOfPenaltyBox = roll % 2 != 0;
+			if (!isGettingOutOfPenaltyBox) {
 				output.write(current() + " is not getting out of the penalty box");
-				isGettingOutOfPenaltyBox = false;
-				}
-			
-		} else {
-		
-			current().move(roll);
-			
-			output.write(current()
-					+ "'s new location is " 
-					+ current().getPlace());
-			output.write("The category is " + currentCategory());
-			askQuestion();
+				return;
+			}
+			output.write(current() + " is getting out of the penalty box");
 		}
-		
+		moveAndAsk(roll);
+	}
+
+	private void moveAndAsk(int roll) {
+		current().move(roll);
+		output.write(current() + "'s new location is " + current().getPlace());
+		output.write("The category is " + currentCategory());
+		askQuestion();
 	}
 
 	private void askQuestion() {
