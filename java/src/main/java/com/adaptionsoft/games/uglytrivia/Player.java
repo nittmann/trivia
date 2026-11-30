@@ -10,7 +10,6 @@ class Player {
 
     Player(String name) { this.name = name; }
 
-    String getName()         { return name; }
     int getPlace()           { return place; }
     int getPurse()           { return purse; }
     boolean isInPenaltyBox() { return inPenaltyBox; }

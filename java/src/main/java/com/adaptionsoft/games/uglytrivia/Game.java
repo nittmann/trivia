@@ -42,10 +42,6 @@ public class Game {
 	    output.write("They are player number " + players.size());
 		return true;
 	}
-	
-	public int howManyPlayers() {
-		return players.size();
-	}
 
 	public void roll(int roll) {
 		output.write(current() + " is the current player");
