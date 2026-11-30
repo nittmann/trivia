@@ -2,25 +2,27 @@ package com.adaptionsoft.games.uglytrivia;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
+import java.util.List;
+
 import com.adaptionsoft.games.trivia.Output;
 import com.adaptionsoft.games.trivia.ConsoleOutput;
 
 public class Game {
 
-	private static final int BOARD_SIZE = 12;
 	private static final int QUESTIONS_PER_CATEGORY = 50;
 	private static final int COINS_TO_WIN = 6;
 
     private final Output output;
-    ArrayList players = new ArrayList();
-    int[] places = new int[6];
-    int[] purses  = new int[6];
-    boolean[] inPenaltyBox  = new boolean[6];
-    
-    LinkedList popQuestions = new LinkedList();
-    LinkedList scienceQuestions = new LinkedList();
-    LinkedList sportsQuestions = new LinkedList();
-    LinkedList rockQuestions = new LinkedList();
+	private final List<Player> players = new ArrayList<>();
+
+	private Player current() {
+		return players.get(currentPlayer);
+	}
+
+	private final LinkedList<String> popQuestions = new LinkedList<>();
+	private final LinkedList<String> scienceQuestions = new LinkedList<>();
+	private final LinkedList<String> sportsQuestions = new LinkedList<>();
+	private final LinkedList<String> rockQuestions = new LinkedList<>();
     
     int currentPlayer = 0;
     boolean isGettingOutOfPenaltyBox;
@@ -48,11 +50,7 @@ public class Game {
 	}
 
 	public boolean add(String playerName) {
-	    players.add(playerName);
-	    places[howManyPlayers() - 1] = 0;
-	    purses[howManyPlayers() - 1] = 0;
-	    inPenaltyBox[howManyPlayers() - 1] = false;
-	    
+		players.add(new Player(playerName));
 	    output.write(playerName + " was added");
 	    output.write("They are player number " + players.size());
 		return true;
@@ -63,35 +61,34 @@ public class Game {
 	}
 
 	public void roll(int roll) {
-		output.write(players.get(currentPlayer) + " is the current player");
+		output.write(current() + " is the current player");
 		output.write("They have rolled a " + roll);
 		
-		if (inPenaltyBox[currentPlayer]) {
+		if (current().isInPenaltyBox()) {
 			if (roll % 2 != 0) {
 				isGettingOutOfPenaltyBox = true;
 				
-				output.write(players.get(currentPlayer) + " is getting out of the penalty box");
+				output.write(current() + " is getting out of the penalty box");
 
-				places[currentPlayer] = (places[currentPlayer] + roll) % BOARD_SIZE;
+				current().move(roll);
 				
-				output.write(players.get(currentPlayer) 
+				output.write(current()
 						+ "'s new location is " 
-						+ places[currentPlayer]);
+						+ current().getPlace());
 				output.write("The category is " + currentCategory());
 				askQuestion();
 			} else {
-				output.write(players.get(currentPlayer) + " is not getting out of the penalty box");
+				output.write(current() + " is not getting out of the penalty box");
 				isGettingOutOfPenaltyBox = false;
 				}
 			
 		} else {
 		
-			places[currentPlayer] = places[currentPlayer] + roll;
-			if (places[currentPlayer] > 11) places[currentPlayer] = places[currentPlayer] - 12;
+			current().move(roll);
 			
-			output.write(players.get(currentPlayer) 
+			output.write(current()
 					+ "'s new location is " 
-					+ places[currentPlayer]);
+					+ current().getPlace());
 			output.write("The category is " + currentCategory());
 			askQuestion();
 		}
@@ -100,37 +97,37 @@ public class Game {
 
 	private void askQuestion() {
 		if (currentCategory().equals("Pop"))
-			output.write((String) popQuestions.removeFirst());
+			output.write(popQuestions.removeFirst());
 		if (currentCategory().equals("Science"))
-			output.write((String) scienceQuestions.removeFirst());
+			output.write(scienceQuestions.removeFirst());
 		if (currentCategory().equals("Sports"))
-			output.write((String) sportsQuestions.removeFirst());
+			output.write(sportsQuestions.removeFirst());
 		if (currentCategory().equals("Rock"))
-			output.write((String) rockQuestions.removeFirst());		
+			output.write(rockQuestions.removeFirst());
 	}
 	
 	
 	private String currentCategory() {
-		if (places[currentPlayer] == 0) return "Pop";
-		if (places[currentPlayer] == 4) return "Pop";
-		if (places[currentPlayer] == 8) return "Pop";
-		if (places[currentPlayer] == 1) return "Science";
-		if (places[currentPlayer] == 5) return "Science";
-		if (places[currentPlayer] == 9) return "Science";
-		if (places[currentPlayer] == 2) return "Sports";
-		if (places[currentPlayer] == 6) return "Sports";
-		if (places[currentPlayer] == 10) return "Sports";
+		if (current().getPlace() == 0) return "Pop";
+		if (current().getPlace() == 4) return "Pop";
+		if (current().getPlace() == 8) return "Pop";
+		if (current().getPlace() == 1) return "Science";
+		if (current().getPlace() == 5) return "Science";
+		if (current().getPlace() == 9) return "Science";
+		if (current().getPlace() == 2) return "Sports";
+		if (current().getPlace() == 6) return "Sports";
+		if (current().getPlace() == 10) return "Sports";
 		return "Rock";
 	}
 
 	public boolean wasCorrectlyAnswered() {
-		if (inPenaltyBox[currentPlayer]){
+		if (current().isInPenaltyBox()){
 			if (isGettingOutOfPenaltyBox) {
 				output.write("Answer was correct!!!!");
-				purses[currentPlayer]++;
-				output.write(players.get(currentPlayer) 
+				current().addCoin();
+				output.write(current()
 						+ " now has "
-						+ purses[currentPlayer]
+						+ current().getPurse()
 						+ " Gold Coins.");
 				
 				boolean winner = hasWon();
@@ -147,10 +144,10 @@ public class Game {
 		} else {
 		
 			output.write("Answer was corrent!!!!");
-			purses[currentPlayer]++;
-			output.write(players.get(currentPlayer) 
+			current().addCoin();
+			output.write(current()
 					+ " now has "
-					+ purses[currentPlayer]
+					+ current().getPurse()
 					+ " Gold Coins.");
 			
 			boolean winner = hasWon();
@@ -162,8 +159,8 @@ public class Game {
 	
 	public boolean wrongAnswer(){
 		output.write("Question was incorrectly answered");
-		output.write(players.get(currentPlayer)+ " was sent to the penalty box");
-		inPenaltyBox[currentPlayer] = true;
+		output.write(current()+ " was sent to the penalty box");
+		current().sendToPenaltyBox();
 		
 		nextPlayer();
 		return true;
@@ -174,6 +171,6 @@ public class Game {
 	}
 
 	private boolean hasWon() {
-		return !(purses[currentPlayer] == COINS_TO_WIN);
+		return !(current().getPurse() == COINS_TO_WIN);
 	}
 }
