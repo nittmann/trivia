@@ -95,40 +95,22 @@ public class Game {
 	}
 
 	public boolean wasCorrectlyAnswered() {
-		if (current().isInPenaltyBox()){
-			if (isGettingOutOfPenaltyBox) {
-				output.write("Answer was correct!!!!");
-				current().addCoin();
-				output.write(current()
-						+ " now has "
-						+ current().getPurse()
-						+ " Gold Coins.");
-				
-				boolean winner = hasWon();
-				nextPlayer();
-				
-				return winner;
-			} else {
-				nextPlayer();
-				return true;
-			}
-			
-			
-			
-		} else {
-		
-			output.write("Answer was corrent!!!!");
-			current().addCoin();
-			output.write(current()
-					+ " now has "
-					+ current().getPurse()
-					+ " Gold Coins.");
-			
-			boolean winner = hasWon();
+		if (current().isInPenaltyBox() && !isGettingOutOfPenaltyBox) {
 			nextPlayer();
-			
-			return winner;
+			return true;
 		}
+		// TYPO FROM TEST FILE
+		String message = current().isInPenaltyBox() ? "Answer was correct!!!!" : "Answer was corrent!!!!";
+		return rewardCurrentPlayer(message);
+	}
+
+	private boolean rewardCurrentPlayer(String message) {
+		output.write(message);
+		current().addCoin();
+		output.write(current() + " now has " + current().getPurse() + " Gold Coins.");
+		boolean winner = hasWon();
+		nextPlayer();
+		return winner;
 	}
 	
 	public boolean wrongAnswer(){
